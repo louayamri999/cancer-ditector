@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Patients — SkinAI{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0">Patient Records</h2>
+  <a href="{{ url_for('predict') }}" class="btn btn-primary">
+    <i class="bi bi-plus-circle me-1"></i>New Analysis
+  </a>
+</div>
+
+<!-- Search & sort bar -->
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body py-3">
+    <form method="GET" class="row g-2 align-items-center">
+      <div class="col-md-6">
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input type="text" name="q" class="form-control" placeholder="Search by patient name…" value="{{ search }}">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <select name="order" class="form-select">
+          <option value="desc" {% if order == 'desc' %}selected{% endif %}>Newest first</option>
+          <option value="asc"  {% if order == 'asc'  %}selected{% endif %}>Oldest first</option>
+        </select>
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Filter</button>
+        {% if search %}
+          <a href="{{ url_for('patients') }}" class="btn btn-outline-secondary">Clear</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    {% if patients %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4" style="width:60px">Image</th>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Diagnosis</th>
+            <th>Confidence</th>
+            <th>Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in patients %}
+          {% set is_malignant = p.result == 'Malignant' %}
+          <tr>
+            <td class="ps-4">
+              <img src="{{ url_for('uploaded_file', filename=p.image_path.split('/')[-1]) }}"
+                   class="rounded" style="width:48px;height:48px;object-fit:cover">
+            </td>
+            <td class="fw-semibold align-middle">{{ p.name }}</td>
+            <td class="align-middle">{{ p.age }}</td>
+            <td class="align-middle">
+              <span class="badge {% if is_malignant %}bg-danger{% else %}bg-success{% endif %}">
+                {{ p.result }}
+              </span>
+            </td>
+            <td class="align-middle">
+              <div class="d-flex align-items-center gap-2">
+                <div class="progress flex-grow-1" style="height:6px;max-width:80px">
+                  <div class="progress-bar {% if is_malignant %}bg-danger{% else %}bg-success{% endif %}"
+                       style="width:{{ (p.probability*100)|round }}%"></div>
+                </div>
+                <span class="small">{{ (p.probability*100)|round(1) }}%</span>
+              </div>
+            </td>
+            <td class="text-muted small align-middle">{{ p.created_at }}</td>
+            <td class="align-middle text-end pe-3">
+              <form method="POST" action="{{ url_for('delete_patient', patient_id=p.id) }}"
+                    onsubmit="return confirm('Delete this record?')">
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="px-4 py-2 text-muted small border-top">
+      {{ patients|length }} record{{ 's' if patients|length != 1 }}
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+      {% if search %}No results for "<strong>{{ search }}</strong>".{% else %}No patient records yet.{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

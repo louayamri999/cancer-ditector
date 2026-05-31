@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}New Analysis — SkinAI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3">
+        <h4 class="mb-0 fw-semibold"><i class="bi bi-search-heart me-2 text-primary"></i>New Patient Analysis</h4>
+      </div>
+      <div class="card-body p-4">
+        <form method="POST" enctype="multipart/form-data">
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Patient Name</label>
+            <input type="text" name="name" class="form-control" placeholder="Full name" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Age</label>
+            <input type="number" name="age" class="form-control" placeholder="Age" min="1" max="120" required>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Skin Lesion Image</label>
+            <div class="upload-area" id="uploadArea">
+              <i class="bi bi-cloud-arrow-up fs-2 text-muted"></i>
+              <p class="mb-1 text-muted">Drag & drop or click to select</p>
+              <p class="small text-muted mb-0">PNG, JPG, JPEG, BMP, WEBP</p>
+              <input type="file" name="image" id="imageInput" accept=".png,.jpg,.jpeg,.bmp,.webp" required>
+            </div>
+            <div id="preview" class="mt-2 d-none text-center">
+              <img id="previewImg" class="img-thumbnail" style="max-height:200px">
+              <p id="previewName" class="small text-muted mt-1"></p>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" id="submitBtn">
+            <i class="bi bi-cpu me-1"></i>Run Analysis
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="alert alert-info mt-3 small">
+      <i class="bi bi-info-circle me-1"></i>
+      <strong>Disclaimer:</strong> This tool is for research purposes only and does not replace professional medical diagnosis.
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const input = document.getElementById('imageInput');
+  const preview = document.getElementById('preview');
+  const previewImg = document.getElementById('previewImg');
+  const previewName = document.getElementById('previewName');
+  const uploadArea = document.getElementById('uploadArea');
+  const submitBtn = document.getElementById('submitBtn');
+
+  input.addEventListener('change', () => {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      previewImg.src = e.target.result;
+      previewName.textContent = file.name;
+      preview.classList.remove('d-none');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+  uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+  uploadArea.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadArea.classList.remove('drag-over');
+    input.files = e.dataTransfer.files;
+    input.dispatchEvent(new Event('change'));
+  });
+
+  document.querySelector('form').addEventListener('submit', () => {
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Analyzing…';
+  });
+</script>
+{% endblock %}

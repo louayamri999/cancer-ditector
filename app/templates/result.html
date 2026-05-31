@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Result — SkinAI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+
+    {% set is_malignant = result == 'Malignant' %}
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header py-3 {% if is_malignant %}bg-danger text-white{% else %}bg-success text-white{% endif %}">
+        <h4 class="mb-0 fw-semibold">
+          <i class="bi {% if is_malignant %}bi-exclamation-triangle{% else %}bi-check-circle{% endif %} me-2"></i>
+          Analysis Result
+        </h4>
+      </div>
+      <div class="card-body p-4">
+        <div class="row align-items-center g-4">
+          <div class="col-5 text-center">
+            <img src="{{ img }}" class="img-thumbnail rounded" style="max-height:200px; width:100%; object-fit:cover">
+          </div>
+          <div class="col-7">
+            <p class="text-muted mb-1 small">Patient</p>
+            <p class="fw-bold fs-5 mb-3">{{ patient_name }}, {{ age }} yrs</p>
+
+            <p class="text-muted mb-1 small">Diagnosis</p>
+            <p class="fw-bold fs-5 mb-3">
+              <span class="badge fs-6 {% if is_malignant %}bg-danger{% else %}bg-success{% endif %}">
+                {{ result }}
+              </span>
+            </p>
+
+            <p class="text-muted mb-1 small">Confidence</p>
+            <div class="d-flex align-items-center gap-2">
+              <div class="progress flex-grow-1" style="height:10px">
+                <div class="progress-bar {% if is_malignant %}bg-danger{% else %}bg-success{% endif %}"
+                     style="width:{{ prob }}%"></div>
+              </div>
+              <span class="fw-bold">{{ prob }}%</span>
+            </div>
+          </div>
+        </div>
+
+        {% if is_malignant %}
+        <div class="alert alert-danger mt-4 mb-0">
+          <i class="bi bi-exclamation-triangle-fill me-1"></i>
+          <strong>High-risk finding.</strong> Immediate dermatologist consultation is strongly recommended.
+        </div>
+        {% else %}
+        <div class="alert alert-success mt-4 mb-0">
+          <i class="bi bi-check-circle-fill me-1"></i>
+          <strong>Low-risk finding.</strong> Continue routine monitoring as advised.
+        </div>
+        {% endif %}
+      </div>
+      <div class="card-footer bg-white d-flex gap-2 py-3">
+        <a href="{{ url_for('predict') }}" class="btn btn-primary flex-grow-1">
+          <i class="bi bi-plus-circle me-1"></i>New Analysis
+        </a>
+        <a href="{{ url_for('patients') }}" class="btn btn-outline-secondary flex-grow-1">
+          <i class="bi bi-people me-1"></i>All Patients
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary flex-grow-1">
+          <i class="bi bi-house me-1"></i>Dashboard
+        </a>
+      </div>
+    </div>
+
+    <p class="text-muted small text-center mt-3">
+      <i class="bi bi-info-circle me-1"></i>Result saved to patient records automatically.
+    </p>
+  </div>
+</div>
+{% endblock %}
